@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scan-corrector"
+version = "1.7.8"
+description = "PDF 扫描件方向自动矫正工具 — 多方法融合决策树（Tesseract OSD + 霍夫变换 + 四向试探 + 文字密度 + 多区域 OSD）"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+    {name = "scan-corrector contributors"},
+]
+keywords = ["pdf", "ocr", "orientation", "scan", "correction", "tesseract"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Text Processing :: General",
+]
+
+dependencies = [
+    "PyMuPDF>=1.27.0",
+    "pytesseract>=0.3.10",
+    "Pillow>=11.3.0",
+    "opencv-python>=4.12.0",
+    "numpy>=1.24.0",
+    "openpyxl>=3.1.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+scan-corrector = "cli:main"
+
+[project.gui-scripts]
+scan-corrector-gui = "main:main"
+
+[tool.setuptools]
+py-modules = ["cli", "main"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "gui*", "utils*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

@@ -1,0 +1,75 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# 虚拟环境
+venv/
+.venv/
+env/
+ENV/
+
+# PyInstaller 产物
+build/
+dist/
+*.spec
+
+# IDE / 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 报告文件（每次运行生成的临时报告）
+processing_report.json
+processing_report.xlsx
+manual_report.json
+manual_report.xlsx
+test_report.json
+test_report.xlsx
+analysis_report.json
+analysis_report.xlsx
+
+# 扫描件 / PDF 处理中间产物（避免误传用户数据）
+*.pdf.bak
+*_corrected.pdf
+*_manual.pdf
+
+# 日志
+*.log
+
+# 测试用 PDF（不要提交到公开仓库）
+test_pdfs/
+test_*.pdf
+sample_*.pdf
+
+# 截图
+*.png
+*.jpg
+*.jpeg
+!docs/images/
+
+# WorkBuddy 工作目录
+.workbuddy/
+# Backup folder (exclude vendored tesseract source and build artifacts)
+backup/tesseract-main/
+backup/__pycache__/
+backup/.pytest_cache/
+backup/build/
+backup/dist/
+backup/scan_corrector.egg-info/
+backup/.agents/
+backup/.workbuddy/
