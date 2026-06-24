@@ -73,3 +73,7 @@ backup/dist/
 backup/scan_corrector.egg-info/
 backup/.agents/
 backup/.workbuddy/
+
+# 临时测试脚本（已由 tests/test_core.py 替代）
+test.py
+test_orientation.py
