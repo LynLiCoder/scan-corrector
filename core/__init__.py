@@ -1,7 +1,7 @@
-"""
+﻿"""
 core 包 — 在 import 任何模块前自动配置 Tesseract 路径。
 """
-__version__ = "1.7.8"
+__version__ = "1.0.0"
 
 import os
 import sys
@@ -50,3 +50,5 @@ from .orientation import OrientationDetector
 from .rotator import PDFRotator
 
 __all__ = ['PDFHandler', 'OrientationDetector', 'PDFRotator']
+
+

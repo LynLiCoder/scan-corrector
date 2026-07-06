@@ -4,6 +4,18 @@ from core.rotator import PDFRotator
 from core import __version__
 
 
+def _make_report_path(result, filename):
+    target = result.get("output_path") or result.get("input_path") or os.getcwd()
+    report_dir = os.path.dirname(os.path.abspath(target))
+    base, ext = os.path.splitext(filename)
+    candidate = os.path.join(report_dir, filename)
+    index = 2
+    while os.path.exists(candidate):
+        candidate = os.path.join(report_dir, f"{base}_{index}{ext}")
+        index += 1
+    return candidate
+
+
 def _print_result_details(result):
     print(f"  输出文件: {result['output_path']}")
     print(f"  总页数: {result['total_pages']}")
@@ -84,7 +96,7 @@ def main():
         if result["success"]:
             print("处理成功!")
             _print_result_details(result)
-            report_path = "manual_report.json"
+            report_path = _make_report_path(result, "manual_report.json")
             rotator.generate_report_json([result], report_path)
             print(f"  报告已生成: {report_path}")
         else:
@@ -135,8 +147,7 @@ def main():
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
         filename = os.path.basename(input_path)
-        base, ext = os.path.splitext(filename)
-        output_path = os.path.join(output_dir, f"{base}_corrected{ext}")
+        output_path = PDFRotator.make_output_path(input_path, output_dir=output_dir)
         result = rotator.process_file(input_path, output_path)
     else:
         result = rotator.process_file(input_path)
@@ -144,7 +155,7 @@ def main():
     if result["success"]:
         print("处理成功!")
         _print_result_details(result)
-        report_path = "processing_report.json"
+        report_path = _make_report_path(result, "processing_report.json")
         rotator.generate_report_json([result], report_path)
         print(f"处理报告已生成: {report_path}")
         print("\n提示: 如果某些页面方向仍然不正确，可使用 --manual 模式强制修正。")

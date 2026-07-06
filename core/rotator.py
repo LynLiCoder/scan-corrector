@@ -10,7 +10,7 @@ PDF 批处理调度器。
 """
 import os
 import json
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
@@ -23,13 +23,32 @@ class PDFRotator:
     def __init__(self):
         self.process_log = []
 
+    @staticmethod
+    def make_output_path(input_path, suffix="_corrected", output_dir=None):
+        """Generate a non-overwriting output path."""
+        source_dir = os.path.dirname(input_path)
+        target_dir = output_dir if output_dir is not None else source_dir
+        filename = os.path.basename(input_path)
+        base, ext = os.path.splitext(filename)
+
+        if not base.endswith(suffix):
+            base = f"{base}{suffix}"
+
+        candidate = os.path.join(target_dir, f"{base}{ext}")
+        index = 2
+        while os.path.exists(candidate):
+            candidate = os.path.join(target_dir, f"{base}_{index}{ext}")
+            index += 1
+
+        return candidate
+
     # ============================================================
     # 自动检测 + 自动修正
     # ============================================================
 
     def process_file(self, input_path, output_path=None,
                      confidence_threshold=0.3, progress_cb=None,
-                     parallel=True, max_workers=4):
+                     parallel=True, max_workers=8):
         """
         自动检测每个页面方向并旋转。
 
@@ -72,7 +91,7 @@ class PDFRotator:
             )
 
     def analyze_file(self, input_path, confidence_threshold=0.3,
-                     progress_cb=None, parallel=True, max_workers=4):
+                     progress_cb=None, parallel=True, max_workers=8):
         """检测页面方向并返回报告，不旋转或保存 PDF。"""
         from .pdf_handler import PDFHandler
         from .orientation import OrientationDetector
@@ -195,8 +214,7 @@ class PDFRotator:
         success = True
         if save_output:
             if output_path is None:
-                base, ext = os.path.splitext(input_path)
-                output_path = f"{base}_corrected{ext}"
+                output_path = self.make_output_path(input_path)
             success = handler.save_pdf(doc, output_path)
         else:
             output_path = None
@@ -221,23 +239,15 @@ class PDFRotator:
         """
         corrections = [None] * page_count
         rotated_pages = []
-        # ------ 阶段1: 提取所有页面图像（串行，快）------
-        images = []
-        for page_num in range(page_count):
-            image = handler.page_to_image(doc, page_num)
-            images.append((page_num, image))
-
-        # ------ 阶段2: 并行方向检测（多线程）------
-        #  v1.7.0: 加入重排序缓冲，确保回调按页码顺序触发
-        #         解决 GUI 详情面板显示乱序问题
-        DETECT_TIMEOUT = 120  # 单页检测超时（秒）
+        # ------ Stage 1: bounded rendering + parallel orientation detection ------
+        # v1.7.9: keep at most max_workers*2 rendered page images in memory.
+        DETECT_TIMEOUT = 120
         corrections = [None] * page_count
-        results_buffer = {}    # page_num → correction（重排序缓冲）
-        next_expected = 0      # 下一个期望按顺序发出的页码
-        timed_out_pages = set()  # 超时页码集合
+        results_buffer = {}
+        next_expected = 0
+        timed_out_pages = set()
 
         def _emit_pending():
-            """发出所有已到达且连续的页码回调（按顺序排列）"""
             nonlocal next_expected
             while next_expected in results_buffer:
                 corr = results_buffer.pop(next_expected)
@@ -246,11 +256,10 @@ class PDFRotator:
                         progress_cb(input_path, next_expected,
                                     page_count, corr)
                     except Exception as e:
-                        logger.debug("进度回调异常: %s", e)
+                        logger.debug("progress callback failed: %s", e)
                 next_expected += 1
 
         def _detect_one(page_num, image):
-            """单页检测，捕获所有异常，确保 future.result() 永不抛异常。"""
             try:
                 result = detector.detect_orientation(image)
                 return page_num, result
@@ -264,17 +273,37 @@ class PDFRotator:
 
         executor = ThreadPoolExecutor(max_workers=max_workers)
         pending = set()
-        try:
-            futures = {
-                executor.submit(_detect_one, page_num, image): page_num
-                for page_num, image in images
-            }
-            pending = set(futures.keys())
-            total_timeout = DETECT_TIMEOUT * max_workers * 2  # 兜底总超时
+        futures = {}
+        next_to_submit = 0
+        max_pending = max(1, max_workers * 2)
 
-            # 用 as_completed 实时收集结果，通过缓冲按真实页码顺序发出回调
-            try:
-                for future in as_completed(pending, timeout=total_timeout):
+        def _submit_next():
+            nonlocal next_to_submit
+            if next_to_submit >= page_count:
+                return False
+            page_num = next_to_submit
+            image = handler.page_to_image(doc, page_num)
+            future = executor.submit(_detect_one, page_num, image)
+            futures[future] = page_num
+            pending.add(future)
+            next_to_submit += 1
+            return True
+
+        try:
+            while len(pending) < max_pending and _submit_next():
+                pass
+
+            while pending:
+                done, _ = wait(
+                    pending,
+                    timeout=DETECT_TIMEOUT,
+                    return_when=FIRST_COMPLETED,
+                )
+                if not done:
+                    logger.debug("parallel detection timed out; skipping remaining pages")
+                    break
+
+                for future in done:
                     pending.discard(future)
                     page_num = futures[future]
                     try:
@@ -293,8 +322,8 @@ class PDFRotator:
                     results_buffer[p_num] = correction
                     _emit_pending()
 
-            except Exception:
-                logger.debug("并行检测总超时，退出循环")  # 总超时，退出循环
+                    while len(pending) < max_pending and _submit_next():
+                        pass
 
             # 处理未完成的 future（超时）
             for future in pending:
@@ -346,8 +375,7 @@ class PDFRotator:
         success = True
         if save_output:
             if output_path is None:
-                base, ext = os.path.splitext(input_path)
-                output_path = f"{base}_corrected{ext}"
+                output_path = self.make_output_path(input_path)
             success = handler.save_pdf(doc, output_path)
         else:
             output_path = None
@@ -426,8 +454,7 @@ class PDFRotator:
             })
 
         if output_path is None:
-            base, ext = os.path.splitext(input_path)
-            output_path = f"{base}_manual{ext}"
+            output_path = self.make_output_path(input_path, suffix="_manual")
 
         success = handler.save_pdf(doc, output_path)
         handler.close_pdf(doc)
@@ -460,9 +487,7 @@ class PDFRotator:
                 continue
 
             if output_dir is not None:
-                filename = os.path.basename(file_path)
-                base, ext = os.path.splitext(filename)
-                output_path = os.path.join(output_dir, f"{base}_corrected{ext}")
+                output_path = self.make_output_path(file_path, output_dir=output_dir)
             else:
                 output_path = None
 

@@ -1,6 +1,6 @@
 # 扫描件智能纠偏工具
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
 
 自动检测 PDF 中方向错误（颠倒/旋转）的页面，并一键批量旋转修正。完全本地处理，无需联网，文件不离开你的电脑。
@@ -15,6 +15,20 @@
 - **手动修正** — 自动检测遗漏时可手动指定页面旋转角度
 - **处理报告** — 生成 JSON + Excel 双格式详细报告
 - **100% 本地** — 所有处理在本地完成，零数据上传
+
+## 效果展示
+
+### 软件操作示意
+
+![软件操作示意](docs/assets/software-demo.gif)
+
+### 扫描件处理前后对比
+
+![扫描件处理前后对比](docs/assets/before-after-comparison.gif)
+
+### 手动修正界面
+
+![手动修正界面](docs/assets/manual-rotation-ui.png)
 
 ## 适合谁使用
 
@@ -200,24 +214,29 @@ PaddleOCR / ONNX 轻量方向分类模型适合做 `0/90/180/270` 四分类，�
 #   下载后校验 SHA-256 → 用 7z 安全提取（不执行安装包） → --version + OSD 冒烟测试
 setup_tesseract_portable.bat
 
-# 第2步：一站式打包（构建 GUI + CLI 双 EXE，自动复制 Tesseract 到 release）
+# 第2步：构建 GUI + CLI onedir 共享依赖发布包
 build_exe.bat
 ```
 
-产物位于独立的 `release\` 目录（每次构建会清空重建，不含旧版本或报告文件）：
+构建输出是一个干净的 `release\` 目录。每次构建都会重新创建，排除旧文件和处理报告：
 
 ```
 release\扫描件智能纠偏工具\
-  扫描件智能纠偏工具.exe           ← GUI 主程序（双击启动窗口）
-  扫描件智能纠偏工具-cli.exe       ← CLI 命令行（在终端中运行）
-  tesseract\                       ← 便携版 OCR 引擎
+  扫描件智能纠偏工具.exe           <- GUI 程序
+  扫描件智能纠偏工具-cli.exe       <- CLI 程序
+  _internal\                      <- 共享 Python 运行时和依赖
+  tesseract\                       <- 便携 OCR 引擎
     tesseract.exe
-    *.dll                          ← 运行时 DLL（leptonica 等）
+    *.dll
     tessdata\
-      osd.traineddata              ← 方向检测模型
+      osd.traineddata
+  README.txt
+  SHA256SUMS.txt
 ```
 
-将 `release\扫描件智能纠偏工具\` 文件夹压缩为 zip 即可分发。
+GUI 和 CLI 使用 PyInstaller `onedir` 模式打包，共享 `_internal\` 目录，避免两个独立的 onefile 可执行文件各自内置 Python、OpenCV、PyMuPDF、Pillow、NumPy 等运行时文件。
+
+将整个 `release\扫描件智能纠偏工具\` 文件夹打包为 ZIP 即可分发。
 
 ### 发布包的使用方式
 
@@ -255,22 +274,6 @@ release\扫描件智能纠偏工具\
 
 ## 许可证
 
-本项目自身代码基于 [Apache License 2.0](LICENSE) 开源。
+本项目基于 [Apache License 2.0](LICENSE) 开源。
 
 项目依赖的 PyMuPDF 采用 AGPL v3 / 商业双许可证。源码使用、EXE 打包或闭源再分发时，请根据实际发布方式遵守 PyMuPDF 的许可证要求；需要专有分发时可购买其商业许可证，或替换 PDF 处理依赖。本节仅作依赖许可证提示，不构成法律意见。
-
-```
-Copyright 2024-2026 scan-corrector Authors
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```

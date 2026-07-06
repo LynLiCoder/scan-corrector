@@ -3,7 +3,7 @@ PDF 文件读写封装。
 
 基于 PyMuPDF (fitz) 提供：
   - 打开/保存 PDF
-  - 逐页渲染为 PIL Image（渲染 DPI: 300）
+  - 逐页渲染为 PIL Image（渲染 DPI: 250）
   - 页面旋转（0/90/180/270°）
 """
 import fitz
@@ -37,11 +37,11 @@ class PDFHandler:
         rect = page.rect
         return (rect.width, rect.height)
     
-    def page_to_image(self, doc, page_num, dpi=300):
+    def page_to_image(self, doc, page_num, dpi=250):
         """
         将PDF页面渲染为PIL Image。
-        修复1: DPI从150提升至300，Tesseract官方推荐OSD至少使用300 DPI，
-        低分辨率是导致中文扫描件OSD置信度系统性偏低的根本原因。
+        v1.7.8: DPI从300降至250。250 DPI对OSD方向检测足够，
+        像素量减少约30%（250²/300² ≈ 0.69），显著提速。
         """
         if doc is None or page_num < 0 or page_num >= len(doc):
             return None

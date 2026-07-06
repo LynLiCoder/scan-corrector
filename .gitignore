@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -13,6 +13,7 @@ coverage.xml
 # 虚拟环境
 venv/
 .venv/
+.venv-build/
 env/
 ENV/
 
@@ -20,6 +21,8 @@ ENV/
 build/
 dist/
 *.spec
+# 例外：构建配置文件需要纳入版本控制
+!build_dual_onedir.spec
 
 # IDE / 编辑器
 .vscode/
@@ -77,3 +80,16 @@ backup/.workbuddy/
 # 临时测试脚本（已由 tests/test_core.py 替代）
 test.py
 test_orientation.py
+
+# AI 对话记录（不适合公开仓库）
+backup/待修改.md
+
+# 发布产物（404MB+，不应提交到仓库）
+release/
+
+# 便携版 Tesseract 二进制文件（170MB+，通过 setup_tesseract_portable.bat 下载）
+vendor/
+
+# UI 设计稿（内部设计文件，不随源码发布）
+scan-corrector-ui-redesign/
+scan-corrector-ui-redesign-v2/

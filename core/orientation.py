@@ -48,7 +48,11 @@ class OrientationDetector:
     # 辅助：多种预处理变体
     # ============================================================
     def _preprocess_variants(self, gray):
-        """生成多种预处理后的灰度图像，供 OSD 多次尝试。"""
+        """生成多种预处理后的灰度图像，供 OSD 多次尝试。
+        
+        v1.7.8: 从8变体精简到5变体（移除缩放变体+冗余模糊），
+                配合0°提前退出，单页平均OSD调用 5→3 次。
+        """
         variants = []
         h, w = gray.shape[:2]
 
@@ -59,17 +63,13 @@ class OrientationDetector:
         blurred = cv2.GaussianBlur(gray, (3, 3), 0)
         variants.append(("blurred", blurred))
 
-        # 3) 中度模糊
-        blurred2 = cv2.GaussianBlur(gray, (5, 5), 0)
-        variants.append(("blurred2", blurred2))
-
-        # 4) 锐化
+        # 3) 锐化
         kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float32)
         sharp = cv2.filter2D(gray, -1, kernel)
         sharp = np.clip(sharp, 0, 255).astype(np.uint8)
         variants.append(("sharpened", sharp))
 
-        # 5) 自适应二值化（对低质量扫描有帮助）
+        # 4) 自适应二值化（对低质量扫描有帮助）
         try:
             binary = cv2.adaptiveThreshold(
                 gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
@@ -79,27 +79,11 @@ class OrientationDetector:
         except Exception as e:
             logger.debug("变体生成失败: %s", e)
 
-        # 6) Otsu 二值化
+        # 5) Otsu 二值化
         try:
             _, otsu = cv2.threshold(gray, 0, 255,
                                     cv2.THRESH_BINARY + cv2.THRESH_OTSU)
             variants.append(("otsu", otsu))
-        except Exception as e:
-            logger.debug("变体生成失败: %s", e)
-
-        # 7) 放大 1.5x
-        try:
-            bigger = cv2.resize(gray, (int(w * 1.5), int(h * 1.5)),
-                                interpolation=cv2.INTER_CUBIC)
-            variants.append(("scaled_up", bigger))
-        except Exception as e:
-            logger.debug("变体生成失败: %s", e)
-
-        # 8) 缩小 0.7x
-        try:
-            smaller = cv2.resize(gray, (int(w * 0.7), int(h * 0.7)),
-                                 interpolation=cv2.INTER_AREA)
-            variants.append(("scaled_down", smaller))
         except Exception as e:
             logger.debug("变体生成失败: %s", e)
 
@@ -117,7 +101,7 @@ class OrientationDetector:
         try:
             try:
                 osd = pytesseract.image_to_osd(
-                    gray, config='--dpi 300', timeout=30)
+                    gray, config='--dpi 250', timeout=30)
             except Exception:
                 try:
                     osd = pytesseract.image_to_osd(gray, timeout=30)
@@ -185,6 +169,14 @@ class OrientationDetector:
             # v1.7.5: 高置信度提前退出（保守：需>35%且已检3个变体）
             if best_conf > 35.0 and len(all_results) >= 3:
                 break
+
+            # v1.7.8: 0°一致性提前退出（大幅加速正向/不需要旋转的页面）
+            # 经过3个变体后，如果所有变体一致返回0°，
+            # 说明页面确实是正向的，无需继续跑剩余变体
+            if len(all_results) >= 3:
+                zero_results = [(a, c) for a, c, _ in all_results if a == 0]
+                if len(zero_results) == len(all_results):
+                    break
 
         # 多数投票：非 0° 的结果如果多次一致，提升置信度
         if len(all_results) >= 2:
@@ -699,6 +691,11 @@ class OrientationDetector:
         t_conf = tesseract_result["confidence"] if tesseract_result else 0.0
 
         # v1.7.7: 快速路径 — Tesseract高置信度非零，跳过Hough
+        if tesseract_result and t_angle == 0 and t_conf >= 20.0:
+            return {"angle": 0, "confidence": t_conf,
+                    "is_landscape": is_landscape,
+                    "method": "tesseract_high_0"}
+
         if tesseract_result and t_angle != 0 and t_conf >= 20.0:
             return {"angle": t_angle, "confidence": t_conf,
                     "is_landscape": is_landscape,
@@ -867,7 +864,7 @@ class OrientationDetector:
                                 # 只对放大图跑 Tesseract OSD（一次，不跑全部变体）
                                 osd = pytesseract.image_to_osd(
                                     PILImage.fromarray(scaled),
-                                    config='--dpi 300', timeout=30)
+                                    config='--dpi 250', timeout=30)
                                 sa, sc = 0, 0.0
                                 for line in osd.split('\n'):
                                     if 'Rotate:' in line:
