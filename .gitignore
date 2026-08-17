@@ -93,3 +93,7 @@ vendor/
 # UI 设计稿（内部设计文件，不随源码发布）
 scan-corrector-ui-redesign/
 scan-corrector-ui-redesign-v2/
+
+# Node (dsh-plugin)
+node_modules/
+*.tgz

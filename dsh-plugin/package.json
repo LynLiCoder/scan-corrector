@@ -1,0 +1,68 @@
+{
+  "name": "@lynli/dsh-tool-scan-corrector",
+  "version": "1.0.2",
+  "description": "DSH (DeepSeek Harness) 工具插件 — 扫描件智能纠偏：6 种方法融合决策，自动检测并修正 PDF 页面方向（0/90/180/270），纯本地处理，生成可解释的 JSON 修正报告。",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "cordis.patch.yml.example"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "prepublishOnly": "npm run build",
+    "link:local": "npm link && echo '本地链接成功，可在 DSH profile 中直接引用'",
+    "unlink:local": "npm unlink @lynli/dsh-tool-scan-corrector"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "scan-corrector",
+    "pdf",
+    "ocr",
+    "orientation",
+    "rotation",
+    "tesseract",
+    "scanner",
+    "document",
+    "audit"
+  ],
+  "author": "LynLi",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/LynLiCoder/scan-corrector",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LynLiCoder/scan-corrector.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LynLiCoder/scan-corrector/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=0.1.0-rc.0",
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": false
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": false,
+      "_note": "DSH 工具注册表服务所在包（通过 inject: ['tools'] 或 ctx.tools 访问），DSH 宿主运行时提供"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "^5.4.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

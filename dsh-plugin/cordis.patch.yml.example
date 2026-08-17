@@ -1,0 +1,35 @@
+# ===========================================================================
+# DSH (DeepSeek Harness) cordis.patch.yml 挂载示例
+# ===========================================================================
+#
+# 使用方式：把下面 insert 片段复制到你 DSH profile 的 cordis.patch.yml 中
+# 位置：通常放在 profile 目录的 cordis.patch.yml，追加到其他工具插件行之后
+#
+# 前提：
+#   1. 本插件已安装：
+#      - 发布版: npm install -g @lynli/dsh-tool-scan-corrector
+#      - 开发版: cd dsh-plugin && npm install && npm run build && npm link
+#   2. Python 引擎已安装（pip install scan-corrector），命令 scan-corrector 可执行
+#
+# 完成后重启 DSH，工具面板会出现「扫描件智能纠偏 📄🔧」
+# ===========================================================================
+
+- insert:
+    # ===== 扫描件智能纠偏工具插件 =====
+    - id: tool-scan-corrector
+      name: '@lynli/dsh-tool-scan-corrector'
+      # 如需禁用：把 enabled 设为 false（或直接删除这一行）
+      # enabled: false
+
+# ===========================================================================
+# 进阶：显式指定 CLI 路径（当 DSH 子进程环境找不到 scan-corrector 命令时用）
+# ===========================================================================
+# 如果你把 scan-corrector 装在 venv 里，DSH 启动环境的 PATH 不一定包含它，
+# 可以通过 DSH 启动环境变量显式告诉插件 CLI 在哪里：
+#
+# 启动 DSH 时加环境变量：
+#   SCAN_CORRECTOR_CLI=/your/venv/bin/scan-corrector  dsh start
+#
+# 或 Windows PowerShell：
+#   $env:SCAN_CORRECTOR_CLI = "D:\your\venv\Scripts\scan-corrector.exe"; dsh start
+# ===========================================================================
