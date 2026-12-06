@@ -1,6 +1,6 @@
 {
   "name": "@lynli/dsh-tool-scan-corrector",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "DSH (DeepSeek Harness) 工具插件 — 扫描件智能纠偏：6 种方法融合决策，自动检测并修正 PDF 页面方向（0/90/180/270），纯本地处理，生成可解释的 JSON 修正报告。",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

@@ -144,25 +144,6 @@ dsh-plugin/
 
 ---
 
-## 🚀 发布上架（社区市场）
-
-### 发布到 npm
-
-```bash
-cd dsh-plugin
-npm login
-npm run build
-npm publish --access public
-```
-
-### 被 DSH 社区市场收录
-
-1. **GitHub 仓库打 topic**：进入你的 `scan-corrector` 仓库 → Settings → Topics → 添加 **`dsh-plugin`**
-2. 社区市场（如 dsh-plugin-marketplace）会自动扫描带有 `dsh-plugin` topic 的仓库 + npm 包并收录
-3. 用户即可在 DSH GUI 面板中一键安装你的插件
-
----
-
 ## ⚠️ 已知限制（与 scan-corrector 本体一致）
 
 1. 只支持 `.pdf` 文件
