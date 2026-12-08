@@ -21,6 +21,8 @@
 
 ## 📦 安装
 
+> ⚠️ **请使用 npm 包名安装，不要用 `github:` 路径。** 本仓库根目录没有 `package.json`（插件清单位于 `dsh-plugin/` 子目录），`dsh plugin add github:LynLiCoder/scan-corrector` 会直接失败；即便装上也需额外授权才能执行构建。
+
 ### 第 1 步：安装 DSH 插件（本包）
 
 `dsh plugin add` 会把包装进 profile，并因本包已声明 `dsh.bundle` 自动激活对应配置层——安装即挂载，无需再手改 profile：
