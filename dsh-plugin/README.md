@@ -23,15 +23,17 @@
 
 ### 第 1 步：安装 DSH 插件（本包）
 
-```bash
-# 方式 A：发布到 npm 后安装
-npm install -g @lynli/dsh-tool-scan-corrector
+`dsh plugin add` 会把包装进 profile，并因本包已声明 `dsh.bundle` 自动激活对应配置层——安装即挂载，无需再手改 profile：
 
-# 方式 B：本地开发调试（在 dsh-plugin 目录下）
+```bash
+# 方式 A：从 npm 安装（推荐）
+dsh plugin --profile web add @lynli/dsh-tool-scan-corrector
+
+# 方式 B：本地开发调试（在 dsh-plugin 目录下先构建，再以 link: 装入 profile）
 cd dsh-plugin
 npm install
 npm run build
-npm link
+dsh plugin --profile web add link:$PWD
 ```
 
 ### 第 2 步：安装 Python 引擎（scan-corrector 本体）
@@ -58,16 +60,13 @@ pip install .
 
 ## 🔌 挂载到 DSH
 
-在你的 DSH profile 的 `cordis.patch.yml` 中加入一行：
+用上面第 1 步的命令装好后，验证配置层已生效：
 
-```yaml
-# ===== 新增：扫描件智能纠偏工具插件 =====
-- insert:
-    - id: tool-scan-corrector
-      name: '@lynli/dsh-tool-scan-corrector'
+```bash
+dsh --profile web --dump-config   # 配置树中应出现 tool-scan-corrector
 ```
 
-> 本地 `npm link` 调试时，上面这行就已经够用了，DSH 会从全局 node_modules 查找已链接的包。
+> **升级提示**：如果你之前按旧文档手动在 profile 的 `cordis.patch.yml` 里写过 `tool-scan-corrector` 这一行，请删除——它现在由 bundle 自动挂载，重复声明会撞同一个 `id`。
 
 重启 DSH 后，在工具面板里能看到「扫描件智能纠偏 📄🔧」即挂载成功。
 
@@ -125,7 +124,7 @@ cd dsh-plugin
 npm install
 npm run build     # 编译 TS → dist/
 npm run watch     # 监听模式（开发时）
-npm run link:local   # 链接到全局 node_modules，DSH profile 可直接引用
+npm run link:local   # 链接到全局 node_modules；dsh 为全局安装时可被 profile 直接引用，否则改用 dsh plugin add link:<本目录绝对路径>
 ```
 
 项目结构：
@@ -134,7 +133,8 @@ npm run link:local   # 链接到全局 node_modules，DSH profile 可直接引�
 dsh-plugin/
 ├── package.json
 ├── tsconfig.json
-├── cordis.patch.yml.example   # DSH 挂载配置示例
+├── cordis.patch.yml           # DSH bundle 挂载层（package.json 的 dsh.bundle 指向此文件）
+├── cordis.patch.yml.example   # 挂载配置示例与进阶说明
 ├── README.md
 └── src/
     ├── index.ts       # Cordis 插件入口：向 ToolRegistry 注册工具

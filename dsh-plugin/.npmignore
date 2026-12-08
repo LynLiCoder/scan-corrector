@@ -1,6 +1,6 @@
 # ============================================================
 # .npmignore — npm 发布时排除的文件
-# package.json 中 files 字段已显式指定要发布的文件（dist, README.md, cordis.patch.yml.example）
+# package.json 中 files 字段已显式指定要发布的文件（dist, README.md, cordis.patch.yml, cordis.patch.yml.example）
 # 这里是额外保险
 # ============================================================
 

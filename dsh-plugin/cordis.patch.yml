@@ -1,0 +1,7 @@
+# DSH bundle patch — scan-corrector
+# 参考 dshplugins.co 规范：https://dshplugins.co/en/dsh-plugins-guide/
+# 完整使用说明见 cordis.patch.yml.example
+
+- insert:
+    - id: tool-scan-corrector
+      name: '@lynli/dsh-tool-scan-corrector'

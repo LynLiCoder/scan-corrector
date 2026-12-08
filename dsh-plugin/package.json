@@ -1,12 +1,13 @@
 {
   "name": "@lynli/dsh-tool-scan-corrector",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "DSH (DeepSeek Harness) 工具插件 — 扫描件智能纠偏：6 种方法融合决策，自动检测并修正 PDF 页面方向（0/90/180/270），纯本地处理，生成可解释的 JSON 修正报告。",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist",
     "README.md",
+    "cordis.patch.yml",
     "cordis.patch.yml.example"
   ],
   "scripts": {
@@ -42,6 +43,11 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=0.1.0-rc.0",

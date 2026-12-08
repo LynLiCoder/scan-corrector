@@ -22,12 +22,13 @@
 - [ ] 创建一个干净目录，执行：
   ```bash
   npm pack          # 生成 .tgz 包
-  tar -tzf *.tgz    # 查看包内文件，确认只包含 dist/ README.md cordis.patch.yml.example package.json
+  tar -tzf *.tgz    # 查看包内文件，确认包含 dist/ README.md cordis.patch.yml cordis.patch.yml.example package.json
   ```
 - [ ] 本地链接 + DSH 冒烟测试通过：
   ```bash
   cd dsh-plugin && npm link
-  # 然后在 DSH cordis.patch.yml 插入一行，重启 DSH
+  # link 场景的兜底：手动在 profile 的 cordis.patch.yml 插入 tool-scan-corrector 行后重启 DSH
+  # 若 dsh 不是全局安装，手动行可能解析不到，改用：dsh plugin --profile web add link:<dsh-plugin 绝对路径>
   # 打开 DSH → 工具面板能看到「扫描件智能纠偏 📄🔧」
   # 对 Agent 说 "scan-corrector --help dry-run 测试.pdf"，确认能调用成功
   ```
