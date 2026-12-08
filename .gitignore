@@ -97,3 +97,11 @@ scan-corrector-ui-redesign-v2/
 # Node (dsh-plugin)
 node_modules/
 *.tgz
+
+# 本地 AI 工具工作目录
+.codebuddy/
+
+# 上架相关备份草稿（backup/ 下的正式文档仍入库，仅忽略这些文件）
+backup/NPM
+backup/上架建议
+backup/上架需注意
